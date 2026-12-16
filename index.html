@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Makanan: Menjelajahi Sistem Pencernaan Manusia</title>
+    <!-- Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka untuk judul ramah anak & Plus Jakarta Sans untuk teks yang mudah dibaca -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons untuk ikon antarmuka yang tajam -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tone.js untuk efek suara interaktif tanpa perlu file audio eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0fdf4; /* Hijau lembut yang segar & ramah mata */
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animasi organ berdenyut saat aktif */
+        @keyframes pulse-organ {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.5)); }
+            50% { transform: scale(1.03); filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.85)); }
+        }
+        .organ-active {
+            animation: pulse-organ 1.8s infinite ease-in-out;
+        }
+        .organ-svg-part {
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .organ-svg-part:hover {
+            filter: brightness(1.08) drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+        /* Animasi mengambang untuk ikon apel di halaman beranda */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-teal-50 to-amber-50">
+
+    <!-- ================= HEADER & NAVIGASI UTAMA ================= -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b border-emerald-100">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-md text-2xl">
+                    🍎
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-emerald-900 leading-tight">Petualangan Makanan</h1>
+                    <p class="text-xs text-emerald-600 font-medium">IPAS Kelas VI SD • Sistem Pencernaan</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Suara & Tombol Petunjuk Guru -->
+            <div class="flex items-center gap-2">
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm" title="Aktifkan/Matikan Efek Suara">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline" id="soundLabel">Suara: Aktif</span>
+                </button>
+                <button onclick="switchTab('guru')" class="p-2.5 rounded-xl bg-indigo-100 text-indigo-800 hover:bg-indigo-200 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Panduan Guru</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Navigasi Tab Responsif (Bisa di-scroll horizontal di layar HP kecil) -->
+        <nav class="bg-emerald-800 text-white shadow-inner">
+            <div class="max-w-6xl mx-auto px-2 py-1.5 flex items-center justify-start md:justify-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn active-nav px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition bg-white text-emerald-900 shadow">
+                    <i data-lucide="home" class="w-4 h-4"></i> Beranda
+                </button>
+                <button onclick="switchTab('peta')" data-tab="peta" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition hover:bg-emerald-700/80 text-emerald-100">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> Peta & Simulasi
+                </button>
+                <button onclick="switchTab('permainan')" data-tab="permainan" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition hover:bg-emerald-700/80 text-emerald-100">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i> Susun Urutan
+                </button>
+                <button onclick="switchTab('kuis')" data-tab="kuis" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition hover:bg-emerald-700/80 text-emerald-100">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i> Kuis (10 Soal)
+                </button>
+                <button onclick="switchTab('evaluasi')" data-tab="evaluasi" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition hover:bg-emerald-700/80 text-emerald-100">
+                    <i data-lucide="award" class="w-4 h-4"></i> Evaluasi (8 Soal)
+                </button>
+                <button onclick="switchTab('rangkuman')" data-tab="rangkuman" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition hover:bg-emerald-700/80 text-emerald-100">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Rangkuman & Refleksi
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= KONTEN UTAMA ================= -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- 1. TAB BERANDA -->
+        <section id="tab-beranda" class="tab-content block">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border border-emerald-100 flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1 text-center md:text-left space-y-4">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
+                        Media Pembelajaran Interaktif IPAS Kelas VI
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-800 leading-tight">
+                        Ke Mana Perginya Makanan yang Kita Makan? 🍔🥦
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                        Halo, Penjelajah Cilik! Mari ikuti perjalanan seru sepotong apel dari mulut hingga menjadi energi bagi tubuh kita. Klik organ tubuh, jalankan simulasi animasi, mainkan tantangannya, dan uji pemahamanmu!
+                    </p>
+                    <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-3">
+                        <button onclick="switchTab('peta')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold shadow-lg shadow-emerald-200 transition transform hover:-translate-y-0.5 flex items-center gap-2 text-base">
+                            <i data-lucide="play" class="w-5 h-5 fill-current"></i> Mulai Petualangan!
+                        </button>
+                        <button onclick="switchTab('permainan')" class="px-5 py-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold transition flex items-center gap-2 text-base">
+                            <i data-lucide="puzzle" class="w-5 h-5"></i> Langsung Bermain
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full md:w-2/5 flex justify-center">
+                    <div class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-tr from-emerald-100 to-amber-100 flex items-center justify-center shadow-inner border-4 border-white">
+                        <div class="text-8xl sm:text-9xl animate-float select-none">🍎</div>
+                        <div class="absolute -bottom-3 bg-white px-4 py-2 rounded-2xl shadow-md border border-slate-100 text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                            <span>6 Organ Utama</span> • <span>2 Jenis Pencernaan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Ringkasan Fitur Belajar -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                <div onclick="switchTab('peta')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:border-emerald-300 hover:shadow-md transition cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3 font-bold text-xl">🗺️</div>
+                    <h3 class="font-bold text-lg text-slate-800">Peta & Animasi</h3>
+                    <p class="text-sm text-slate-500 mt-1">Klik setiap organ pencernaan dan lihat animasi perjalanan makanan.</p>
+                </div>
+                <div onclick="switchTab('permainan')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:border-amber-300 hover:shadow-md transition cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-3 font-bold text-xl">🧩</div>
+                    <h3 class="font-bold text-lg text-slate-800">Susun Urutan</h3>
+                    <p class="text-sm text-slate-500 mt-1">Susun jalur pencernaan makanan dari awal hingga akhir dengan tepat.</p>
+                </div>
+                <div onclick="switchTab('kuis')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:border-sky-300 hover:shadow-md transition cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-3 font-bold text-xl">💡</div>
+                    <h3 class="font-bold text-lg text-slate-800">Kuis Latihan</h3>
+                    <p class="text-sm text-slate-500 mt-1">10 soal latihan interaktif dilengkapi pembahasan langsung.</p>
+                </div>
+                <div onclick="switchTab('evaluasi')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:border-purple-300 hover:shadow-md transition cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3 font-bold text-xl">🏆</div>
+                    <h3 class="font-bold text-lg text-slate-800">Evaluasi Akhir</h3>
+                    <p class="text-sm text-slate-500 mt-1">8 soal penilaian mandiri dengan sertifikat skor otomatis.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TAB PETA ORGAN & SIMULASI ANIMASI PERJALANAN MAKANAN -->
+        <section id="tab-peta" class="tab-content hidden">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-lg border border-emerald-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Peta & Simulasi Perjalanan Makanan</h2>
+                        <p class="text-sm text-slate-600">Klik langsung pada gambar organ atau jalankan tombol simulasi perjalanan makanan di bawah!</p>
+                    </div>
+                    <!-- Tombol Kontrol Simulasi Perjalanan Makanan -->
+                    <div class="flex flex-wrap items-center gap-2 bg-emerald-50 p-2 rounded-2xl border border-emerald-200">
+                        <button id="btnSimulasiPlay" onclick="toggleFoodSimulation()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+                            <i data-lucide="play" class="w-4 h-4"></i> <span id="simulasiBtnText">Jalankan Perjalanan Apel</span>
+                        </button>
+                        <button onclick="stepFoodSimulation(-1)" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200" title="Organ Sebelumnya">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="stepFoodSimulation(1)" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200" title="Organ Berikutnya">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="resetFoodSimulation()" class="p-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200" title="Ulangi dari Awal">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid 2 Kolom: Kiri Diagram Interaktif SVG, Kanan Panel Penjelasan Organ -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+                    <!-- Kolom Kiri: Diagram Anatomi SVG Interaktif -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-sky-50 to-emerald-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center relative">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Klik Organ pada Gambar</span>
+                        
+                        <!-- SVG Anatomi Tubuh Manusia & Sistem Pencernaan -->
+                        <svg id="digestiveSvg" viewBox="0 0 320 500" class="w-full max-w-[290px] h-auto select-none drop-shadow-sm">
+                            <!-- Siluet Kepala & Badan -->
+                            <path d="M125,20 C165,20 190,45 190,80 C190,105 178,122 168,132 L175,150 C225,160 250,190 250,250 L250,470 L70,470 L70,250 C70,190 95,160 145,150 L152,132 C142,122 130,105 130,80 C130,45 135,20 125,20 Z" fill="#fde68a" opacity="0.45" stroke="#f59e0b" stroke-width="2"/>
+                            
+                            <!-- Organ Pendukung (Hati/Liver - sebagai konteks visual) -->
+                            <path d="M105,220 C125,212 160,215 168,232 C155,248 120,252 102,240 Z" fill="#991b1b" opacity="0.25"/>
+                            <text x="112" y="234" font-size="8" fill="#7f1d1d" opacity="0.7" font-weight="bold">Hati</text>
+
+                            <!-- 1. MULUT -->
+                            <g id="svg-mulut" class="organ-svg-part" onclick="selectOrgan('mulut')">
+                                <ellipse cx="146" cy="95" rx="18" ry="11" fill="#f43f5e" stroke="#be123c" stroke-width="2"/>
+                                <path d="M133,95 Q146,102 159,95" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                                <circle cx="115" cy="95" r="10" fill="#be123c"/>
+                                <text x="115" y="99" font-size="11" fill="white" text-anchor="middle" font-weight="bold">1</text>
+                            </g>
+
+                            <!-- 2. KERONGKONGAN (Esofagus) -->
+                            <g id="svg-kerongkongan" class="organ-svg-part" onclick="selectOrgan('kerongkongan')">
+                                <path d="M156,102 L162,212 L174,212 L168,102 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                                <circle cx="195" cy="155" r="10" fill="#c2410c"/>
+                                <text x="195" y="159" font-size="11" fill="white" text-anchor="middle" font-weight="bold">2</text>
+                            </g>
+
+                            <!-- 3. LAMBUNG -->
+                            <g id="svg-lambung" class="organ-svg-part" onclick="selectOrgan('lambung')">
+                                <path d="M164,210 C195,205 215,230 205,260 C195,282 160,280 152,262 C146,248 156,225 164,210 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
+                                <circle cx="222" cy="240" r="10" fill="#b45309"/>
+                                <text x="222" y="244" font-size="11" fill="white" text-anchor="middle" font-weight="bold">3</text>
+                            </g>
+
+                            <!-- 5. USUS BESAR (Digambar sebelum usus halus agar membingkai) -->
+                            <g id="svg-usus_besar" class="organ-svg-part" onclick="selectOrgan('usus_besar')">
+                                <path d="M115,385 L115,305 C115,290 128,285 142,285 L185,285 C200,285 210,295 210,310 L210,385 C210,398 195,402 180,402 L165,402 L165,425 L150,425 L150,392 L192,392 L192,304 L132,304 L132,385 Z" fill="#10b981" stroke="#047857" stroke-width="2.5" stroke-linejoin="round"/>
+                                <circle cx="96" cy="340" r="10" fill="#047857"/>
+                                <text x="96" y="344" font-size="11" fill="white" text-anchor="middle" font-weight="bold">5</text>
+                            </g>
+
+                            <!-- 4. USUS HALUS -->
+                            <g id="svg-usus_halus" class="organ-svg-part" onclick="selectOrgan('usus_halus')">
+                                <rect x="135" y="308" width="54" height="76" rx="16" fill="#ec4899" stroke="#be185d" stroke-width="2"/>
+                                <!-- Garis lipatan usus halus -->
+                                <path d="M142,320 Q162,315 180,322 Q162,330 142,335 Q162,342 180,348 Q162,355 142,362 Q162,370 180,374" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linecap="round"/>
+                                <circle cx="226" cy="345" r="10" fill="#be185d"/>
+                                <text x="226" y="349" font-size="11" fill="white" text-anchor="middle" font-weight="bold">4</text>
+                            </g>
+
+                            <!-- 6. REKTUM & ANUS -->
+                            <g id="svg-anus" class="organ-svg-part" onclick="selectOrgan('anus')">
+                                <rect x="150" y="425" width="16" height="24" rx="6" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2"/>
+                                <circle cx="192" cy="437" r="10" fill="#5b21b6"/>
+                                <text x="192" y="441" font-size="11" fill="white" text-anchor="middle" font-weight="bold">6</text>
+                            </g>
+
+                            <!-- BOLUS MAKANAN (Partikel Apel yang Bergerak Saat Simulasi) -->
+                            <g id="foodParticle" transform="translate(146, 95)" style="transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                                <circle cx="0" cy="0" r="11" fill="#ffffff" stroke="#ef4444" stroke-width="2.5"/>
+                                <text x="0" y="4" font-size="12" text-anchor="middle">🍎</text>
+                            </g>
+                        </svg>
+
+                        <!-- Tombol Cepat Pilih Organ (Membantu pengguna layar sentuh kecil) -->
+                        <div class="flex flex-wrap justify-center gap-1.5 mt-3 w-full">
+                            <button onclick="selectOrgan('mulut')" class="organ-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200" data-organ="mulut">1. Mulut</button>
+                            <button onclick="selectOrgan('kerongkongan')" class="organ-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-100 text-orange-800 hover:bg-orange-200" data-organ="kerongkongan">2. Kerongkongan</button>
+                            <button onclick="selectOrgan('lambung')" class="organ-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200" data-organ="lambung">3. Lambung</button>
+                            <button onclick="selectOrgan('usus_halus')" class="organ-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-pink-100 text-pink-800 hover:bg-pink-200" data-organ="usus_halus">4. Usus Halus</button>
+                            <button onclick="selectOrgan('usus_besar')" class="organ-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200" data-organ="usus_besar">5. Usus Besar</button>
+                            <button onclick="selectOrgan('anus')" class="organ-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 hover:bg-purple-200" data-organ="anus">6. Anus</button>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Kartu Detail Penjelasan Organ -->
+                    <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+                        <div id="organDetailCard" class="bg-slate-50 rounded-2xl p-6 border-2 border-rose-200 shadow-sm transition-all">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span id="organStepBadge" class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold">Urutan ke-1</span>
+                                <span id="organProcessBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Mekanis & Kimiawi</span>
+                            </div>
+                            <div class="flex items-center gap-3 mb-4">
+                                <div id="organEmoji" class="text-4xl bg-white p-3 rounded-2xl shadow-sm">👄</div>
+                                <div>
+                                    <h3 id="organTitle" class="text-2xl sm:text-3xl font-bold text-slate-800">Rongga Mulut</h3>
+                                    <p id="organSubtitle" class="text-sm font-medium text-slate-500">Gerbang Awal Perjalanan Makanan</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed">
+                                <div class="bg-white p-4 rounded-xl border border-slate-100">
+                                    <h4 class="font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                                        <i data-lucide="info" class="w-4 h-4"></i> Apa yang Terjadi di Sini?
+                                    </h4>
+                                    <p id="organDesc">Di dalam mulut, makanan dikunyah oleh gigi menjadi potongan kecil (pencernaan mekanis) dan dibantu oleh air liur yang mengandung enzim amilase untuk mengubah zat tepung menjadi gula (pencernaan kimiawi).</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="bg-white p-3.5 rounded-xl border border-slate-100">
+                                        <span class="text-xs font-bold text-indigo-600 uppercase">Alat / Enzim Penting</span>
+                                        <p id="organTools" class="font-semibold text-slate-800 mt-1">Gigi, Lidah, & Enzim Amilase (Ptialin)</p>
+                                    </div>
+                                    <div class="bg-white p-3.5 rounded-xl border border-slate-100">
+                                        <span class="text-xs font-bold text-amber-600 uppercase">Bentuk Makanan</span>
+                                        <p id="organFoodState" class="font-semibold text-slate-800 mt-1">Gumpalan lunak (Bolus)</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl flex items-start gap-2.5">
+                                    <span class="text-xl">💡</span>
+                                    <div>
+                                        <span class="font-bold text-amber-900 text-xs uppercase block">Tahukah Kamu?</span>
+                                        <p id="organFunFact" class="text-xs sm:text-sm text-amber-900 mt-0.5">Mengunyah makanan sebanyak 32 kali membantu meringankan kerja lambung kita!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar Perjalanan Makanan -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                            <div class="flex justify-between text-xs font-bold text-slate-500 mb-2">
+                                <span>Progres Perjalanan Makanan</span>
+                                <span id="progressPercentText">1 / 6 Organ</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                                <div id="journeyProgressBar" class="bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 16.6%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TAB PERMAINAN MENYUSUN URUTAN ORGAN -->
+        <section id="tab-permainan" class="tab-content hidden">
+            <div class="bg-white rounded-3xl p-6 shadow-lg border border-amber-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Tantangan Interaktif</span>
+                        <h2 class="text-2xl font-bold text-slate-800 mt-1">Susun Urutan Jalur Pencernaan!</h2>
+                        <p class="text-sm text-slate-600">Ketuk kartu organ yang acak di bawah untuk menyusunnya secara berurutan dari nomor 1 sampai 6.</p>
+                    </div>
+                    <button onclick="initOrderGame()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-1.5 self-start sm:self-auto">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i> Acak Ulang
+                    </button>
+                </div>
+
+                <!-- Area Slot Jawaban (Urutan 1 - 6) -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-bold text-emerald-800 uppercase tracking-wider mb-3">Jalur Pencernaanmu (Klik kotak terisi untuk membatalkan):</h3>
+                    <div id="orderSlotsContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <!-- Slot diisi melalui JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Area Pilihan Kartu Acak -->
+                <div class="mt-8 bg-amber-50/70 p-5 rounded-2xl border border-amber-200">
+                    <h3 class="text-sm font-bold text-amber-900 uppercase tracking-wider mb-3">Pilihan Organ (Ketuk untuk memilih):</h3>
+                    <div id="shuffledOrgansContainer" class="flex flex-wrap gap-3 justify-center">
+                        <!-- Kartu acak diisi melalui JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Tombol Periksa & Umpan Balik -->
+                <div class="mt-6 flex flex-col items-center gap-4">
+                    <button onclick="checkOrderGame()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold shadow-lg shadow-amber-200 transition text-base flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i> Periksa Urutan Saya
+                    </button>
+                    <div id="orderGameFeedback" class="hidden w-full max-w-2xl p-4 rounded-2xl text-center font-semibold text-sm sm:text-base"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TAB KUIS LATIHAN (10 SOAL) -->
+        <section id="tab-kuis" class="tab-content hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-sky-100 max-w-3xl mx-auto">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">Latihan Mandiri</span>
+                        <h2 class="text-2xl font-bold text-slate-800 mt-1">Kuis Pencernaan (10 Soal)</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 block">Skor Sementara</span>
+                        <span id="quizLiveScore" class="text-xl font-bold text-sky-600">0</span>
+                    </div>
+                </div>
+
+                <!-- Container Soal Kuis -->
+                <div id="quizBody" class="mt-6">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500 mb-2">
+                        <span id="quizQuestionNumber">Soal 1 dari 10</span>
+                        <span id="quizCategoryBadge" class="text-sky-600">Konsep Dasar</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full mb-6">
+                        <div id="quizProgressBar" class="bg-sky-500 h-2 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <h3 id="quizQuestionText" class="text-lg sm:text-xl font-bold text-slate-800 mb-5 leading-snug">
+                        Memuat pertanyaan...
+                    </h3>
+
+                    <div id="quizOptionsContainer" class="space-y-3">
+                        <!-- Pilihan ganda diisi via JS -->
+                    </div>
+
+                    <!-- Kotak Pembahasan Langsung -->
+                    <div id="quizExplanationBox" class="hidden mt-5 p-4 rounded-2xl border text-sm leading-relaxed">
+                        <p id="quizFeedbackTitle" class="font-bold mb-1"></p>
+                        <p id="quizFeedbackDesc"></p>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5 shadow">
+                            Soal Berikutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hasil Akhir Kuis -->
+                <div id="quizResultScreen" class="hidden text-center py-6 space-y-4">
+                    <div class="text-6xl">🎉</div>
+                    <h3 class="text-2xl font-bold text-slate-800">Kuis Latihan Selesai!</h3>
+                    <p class="text-slate-600">Kamu telah menyelesaikan 10 soal latihan sistem pencernaan.</p>
+                    <div class="inline-block bg-sky-50 border-2 border-sky-200 px-8 py-4 rounded-3xl">
+                        <span class="text-xs font-bold text-sky-700 uppercase">Nilai Kuis Kamu</span>
+                        <div id="quizFinalScore" class="text-5xl font-bold text-sky-600 mt-1">100</div>
+                    </div>
+                    <p id="quizResultMessage" class="text-sm font-medium text-slate-700 max-w-md mx-auto"></p>
+                    <div class="pt-3 flex justify-center gap-3">
+                        <button onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-sky-100 text-sky-800 hover:bg-sky-200 font-bold text-sm">Ulangi Kuis</button>
+                        <button onclick="switchTab('evaluasi')" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-sm">Lanjut ke Evaluasi</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. TAB EVALUASI AKHIR (8 SOAL) -->
+        <section id="tab-evaluasi" class="tab-content hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-purple-100 max-w-3xl mx-auto">
+                <!-- Form Identitas Siswa Sebelum Evaluasi -->
+                <div id="evalIntroScreen" class="space-y-5 text-center py-4">
+                    <div class="w-16 h-16 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto text-3xl">📝</div>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Evaluasi Akhir Pembelajaran</h2>
+                        <p class="text-sm text-slate-600 mt-1">Terdiri dari 8 soal pilihan ganda untuk mengukur pemahamanmu. Nilai akan dihitung otomatis di akhir!</p>
+                    </div>
+                    <div class="max-w-md mx-auto text-left space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Lengkap Siswa</label>
+                            <input type="text" id="studentNameInput" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-purple-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kelas / No. Absen</label>
+                            <input type="text" id="studentClassInput" placeholder="Contoh: VI-A / 12" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-purple-500 text-sm">
+                        </div>
+                    </div>
+                    <button onclick="startEvaluation()" class="px-8 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-lg shadow-purple-200 transition">
+                        Mulai Mengerjakan Evaluasi
+                    </button>
+                </div>
+
+                <!-- Soal Evaluasi -->
+                <div id="evalBody" class="hidden">
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-5">
+                        <span id="evalStudentTag" class="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">Siswa</span>
+                        <span id="evalProgressText" class="text-xs font-bold text-slate-500">Soal 1 / 8</span>
+                    </div>
+                    <h3 id="evalQuestionText" class="text-lg sm:text-xl font-bold text-slate-800 mb-5"></h3>
+                    <div id="evalOptionsContainer" class="space-y-3"></div>
+                    <div class="mt-6 flex justify-between items-center">
+                        <button id="evalPrevBtn" onclick="prevEvalQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Sebelumnya</button>
+                        <button id="evalNextBtn" onclick="nextEvalQuestion()" class="px-6 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-sm">Selanjutnya</button>
+                    </div>
+                </div>
+
+                <!-- Rapor Hasil Evaluasi Otomatis -->
+                <div id="evalResultScreen" class="hidden text-center space-y-5 py-4">
+                    <div class="inline-block p-6 rounded-3xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-xl w-full max-w-md">
+                        <span class="text-xs uppercase tracking-widest opacity-80 font-bold">Kartu Hasil Evaluasi IPAS</span>
+                        <h3 id="evalResultName" class="text-2xl font-bold mt-1">Nama Siswa</h3>
+                        <p id="evalResultClass" class="text-xs opacity-90">Kelas VI</p>
+                        
+                        <div class="my-5 bg-white/15 backdrop-blur-sm rounded-2xl py-4">
+                            <span class="text-xs uppercase font-semibold">Nilai Akhir</span>
+                            <div id="evalFinalScore" class="text-6xl font-bold mt-1">88</div>
+                            <span id="evalGradeBadge" class="inline-block mt-2 px-3 py-0.5 rounded-full bg-amber-400 text-slate-900 text-xs font-bold">Sangat Baik</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs bg-black/15 p-3 rounded-xl">
+                            <div>Benar: <strong id="evalCorrectCount">7</strong> dari 8</div>
+                            <div>Salah: <strong id="evalWrongCount">1</strong> soal</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="copyEvalResult()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5 shadow">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Salin Hasil untuk Guru
+                        </button>
+                        <button onclick="resetEvaluation()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                            Kerjakan Ulang
+                        </button>
+                    </div>
+                    <p id="copyToast" class="hidden text-xs font-bold text-emerald-600">✅ Hasil evaluasi berhasil disalin! Silakan tempel (paste) di WhatsApp atau Google Classroom guru.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. TAB RANGKUMAN & REFLEKSI -->
+        <section id="tab-rangkuman" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Kolom Kiri: Rangkuman Materi -->
+                <div class="bg-white rounded-3xl p-6 shadow-lg border border-emerald-100 space-y-4">
+                    <div class="flex items-center gap-2 text-emerald-700">
+                        <i data-lucide="book-marked" class="w-6 h-6"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">Rangkuman Materi</h2>
+                    </div>
+                    <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+                            <h4 class="font-bold text-emerald-900">1. Dua Jenis Pencernaan Makanan</h4>
+                            <p class="mt-1"><strong>Pencernaan Mekanis:</strong> Mengubah ukuran makanan menjadi lebih kecil dengan bantuan gerakan fisik (gigi mengunyah di mulut, gerakan meremas di lambung).</p>
+                            <p class="mt-1"><strong>Pencernaan Kimiawi:</strong> Mengubah zat makanan menjadi sari makanan yang mudah diserap dengan bantuan <strong>enzim</strong> (di mulut, lambung, dan usus halus).</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100">
+                            <h4 class="font-bold text-amber-900">2. Urutan Saluran Pencernaan</h4>
+                            <p class="mt-1 font-semibold text-amber-800">Mulut ➔ Kerongkongan ➔ Lambung ➔ Usus Halus ➔ Usus Besar ➔ Rektum & Anus.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100">
+                            <h4 class="font-bold text-sky-900">3. Cara Menjaga Kesehatan Pencernaan</h4>
+                            <ul class="list-disc list-inside mt-1 space-y-1">
+                                <li>Makan makanan bergizi seimbang dan kaya serat (sayur & buah).</li>
+                                <li>Minum air putih yang cukup (minimal 8 gelas sehari).</li>
+                                <li>Mengunyah makanan dengan baik dan makan secara teratur.</li>
+                                <li>Mencuci tangan dengan sabun sebelum makan.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Refleksi Diri Siswa -->
+                <div class="bg-white rounded-3xl p-6 shadow-lg border border-indigo-100 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-indigo-600 mb-2">
+                            <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+                            <h2 class="text-2xl font-bold text-slate-800">Refleksi Belajarku</h2>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4">Yuk, renungkan proses belajarmu hari ini dan tuliskan kebiasaan sehat yang akan kamu lakukan!</p>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">1. Bagaimana perasaanmu belajar hari ini?</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="selectMood(this, 'Sangat Senang 😄')" class="mood-btn p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-bold text-center">😄 Sangat Senang</button>
+                                    <button onclick="selectMood(this, 'Tertarik 🙂')" class="mood-btn p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-bold text-center">🙂 Tertarik</button>
+                                    <button onclick="selectMood(this, 'Perlu Belajar Lagi 🤔')" class="mood-btn p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-bold text-center">🤔 Masih Bingung</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">2. Bagian mana yang paling menarik menurutmu?</label>
+                                <input type="text" id="refleksiMenarik" placeholder="Contoh: Saat melihat animasi apel masuk ke lambung..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">3. Janji sehatku untuk menjaga sistem pencernaan:</label>
+                                <textarea id="refleksiJanji" rows="3" placeholder="Contoh: Saya berjanji akan lebih sering makan sayur dan tidak jajan sembarangan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button onclick="saveReflection()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+                            Simpan Kartu Refleksi
+                        </button>
+                        <div id="reflectionSavedBox" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. TAB PETUNJUK PENGGUNAAN UNTUK GURU -->
+        <section id="tab-guru" class="tab-content hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100 max-w-4xl mx-auto space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Modul Pendidik</span>
+                        <h2 class="text-2xl font-bold text-slate-800 mt-1">Petunjuk Penggunaan untuk Guru</h2>
+                    </div>
+                    <button onclick="switchTab('beranda')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Kembali</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-bold text-indigo-900 mb-2">📌 Identitas Pembelajaran</h3>
+                        <ul class="space-y-1 text-slate-700">
+                            <li><strong>Mata Pelajaran:</strong> IPAS (Ilmu Pengetahuan Alam dan Sosial)</li>
+                            <li><strong>Fase / Kelas:</strong> Fase C / Kelas VI SD</li>
+                            <li><strong>Topik:</strong> Sistem Pencernaan Manusia</li>
+                            <li><strong>Kompatibilitas:</strong> HP Android/iOS, Tablet, Chromebook, Laptop (Responsif).</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <h3 class="font-bold text-emerald-900 mb-2">🎯 Tujuan Pembelajaran</h3>
+                        <ul class="list-disc list-inside space-y-1 text-slate-700">
+                            <li>Mengidentifikasi organ-organ penyusun sistem pencernaan manusia secara berurutan.</li>
+                            <li>Menjelaskan fungsi utama setiap organ pencernaan.</li>
+                            <li>Membedakan proses pencernaan mekanis dan kimiawi.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-sm text-slate-700">
+                    <h3 class="font-bold text-lg text-slate-800">Langkah Penerapan di Kelas (45 - 70 Menit):</h3>
+                    <div class="p-4 rounded-2xl border border-slate-200 space-y-2">
+                        <p><strong>1. Kegiatan Awal (10 Menit):</strong> Guru menampilkan aplikasi melalui proyektor/layar laptop pada tab <em>Beranda</em>, lalu memantik rasa ingin tahu siswa dengan pertanyaan tentang makanan yang mereka sarapan pagi ini.</p>
+                        <p><strong>2. Eksplorasi Interaktif (20 Menit):</strong> Guru menjalankan fitur <em>"Jalankan Perjalanan Apel"</em> pada tab <strong>Peta & Simulasi</strong>. Siswa dapat bergantian maju mengklik organ tertentu atau membukanya langsung lewat HP masing-masing.</p>
+                        <p><strong>3. Bermain & Berlatih (15 Menit):</strong> Siswa secara berkelompok atau mandiri menyelesaikan tantangan <strong>Susun Urutan</strong> dan mengerjakan <strong>Kuis (10 Soal)</strong> untuk memperkuat pemahaman.</p>
+                        <p><strong>4. Evaluasi & Refleksi (15 Menit):</strong> Siswa mengisi nama dan mengerjakan <strong>Evaluasi (8 Soal)</strong>. Hasil nilai otomatis dapat langsung disalin siswa (tombol <em>Salin Hasil untuk Guru</em>) dan dikirim ke grup kelas/LMS sebagai bukti penilaian formatif.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-8">
+        <p>Media Pembelajaran Interaktif IPAS Kelas VI SD • <strong>Petualangan Makanan: Sistem Pencernaan Manusia</strong></p>
+    </footer>
+
+    <!-- ================= LOGIKA JAVASCRIPT INTERAKTIF ================= -->
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // ---------------- PENGATURAN AUDIO (TONE.JS) ----------------
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) return;
+
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "16n");
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n");
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Eb3"], "8n");
+                } else if (type === 'step') {
+                    synth.triggerAttackRelease("G4", "16n");
+                }
+            } catch (e) {
+                // Abaikan jika browser membatasi autoplay audio sebelum interaksi
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            const label = document.getElementById('soundLabel');
+            if (soundEnabled) {
+                btn.classList.remove('bg-slate-200', 'text-slate-600');
+                btn.classList.add('bg-amber-100', 'text-amber-800');
+                label.textContent = "Suara: Aktif";
+                playSound('click');
+            } else {
+                btn.classList.remove('bg-amber-100', 'text-amber-800');
+                btn.classList.add('bg-slate-200', 'text-slate-600');
+                label.textContent = "Suara: Mati";
+            }
+        }
+
+        // ---------------- NAVIGASI ANTAR TAB ----------------
+        function switchTab(tabId) {
+            playSound('click');
+            // Sembunyikan semua konten tab
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            // Tampilkan tab yang dipilih
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // Perbarui gaya tombol navigasi
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-white', 'text-emerald-900', 'shadow');
+                    btn.classList.remove('text-emerald-100', 'hover:bg-emerald-700/80');
+                } else {
+                    btn.classList.remove('bg-white', 'text-emerald-900', 'shadow');
+                    btn.classList.add('text-emerald-100', 'hover:bg-emerald-700/80');
+                }
+            });
+
+            // Hentikan simulasi otomatis jika pindah dari tab peta
+            if (tabId !== 'peta' && simulationInterval) {
+                stopFoodSimulation();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---------------- DATA ORGAN PENCERNAAN ----------------
+        const organsData = [
+            {
+                id: 'mulut',
+                order: 1,
+                title: 'Rongga Mulut',
+                subtitle: 'Gerbang Awal Perjalanan Makanan',
+                emoji: '👄',
+                process: 'Mekanis & Kimiawi',
+                colorBorder: 'border-rose-300',
+                badgeBg: 'bg-rose-600',
+                coords: { x: 146, y: 95 },
+                desc: 'Di dalam mulut, makanan dikunyah oleh gigi menjadi potongan kecil (pencernaan mekanis) dan dibantu air liur yang mengandung enzim amilase untuk mengubah zat tepung menjadi gula sederhana (pencernaan kimiawi).',
+                tools: 'Gigi, Lidah, & Enzim Amilase (Ptialin)',
+                foodState: 'Gumpalan lunak (Bolus)',
+                funFact: 'Mengunyah makanan dengan baik membantu meringankan kerja lambung kita!'
+            },
+            {
+                id: 'kerongkongan',
+                order: 2,
+                title: 'Kerongkongan (Esofagus)',
+                subtitle: 'Saluran Penghubung ke Lambung',
+                emoji: '🧣',
+                process: 'Mekanis (Gerak Peristaltik)',
+                colorBorder: 'border-orange-300',
+                badgeBg: 'bg-orange-600',
+                coords: { x: 165, y: 155 },
+                desc: 'Kerongkongan adalah saluran berotot sepanjang sekitar 25 cm. Otot dinding kerongkongan melakukan gerakan meremas dan mendorong makanan menuju lambung yang disebut gerak peristaltik.',
+                tools: 'Otot Dinding Kerongkongan (Gerak Peristaltik)',
+                foodState: 'Bolus terdorong ke bawah',
+                funFact: 'Berkat gerak peristaltik, makanan tetap bisa masuk ke lambung meskipun kita sedang berbaring!'
+            },
+            {
+                id: 'lambung',
+                order: 3,
+                title: 'Lambung',
+                subtitle: 'Kantong Pengaduk & Pelumat Makanan',
+                emoji: '🫙',
+                process: 'Mekanis & Kimiawi',
+                colorBorder: 'border-amber-300',
+                badgeBg: 'bg-amber-600',
+                coords: { x: 182, y: 245 },
+                desc: 'Dinding lambung meremas makanan secara mekanis dan mencampurnya dengan getah lambung. Asam klorida (HCl) membunuh kuman penyakit, enzim pepsin memecah protein, dan renin mengendapkan protein susu.',
+                tools: 'Asam Klorida (HCl), Enzim Pepsin, & Renin',
+                foodState: 'Bubur halus (Kim / Chyme)',
+                funFact: 'Lambung memiliki lapisan lendir khusus agar dindingnya tidak ikut tercerna oleh asam lambung yang sangat kuat.'
+            },
+            {
+                id: 'usus_halus',
+                order: 4,
+                title: 'Usus Halus',
+                subtitle: 'Pusat Pencernaan Kimiawi & Penyerapan Sari Makanan',
+                emoji: '🌀',
+                process: 'Kimiawi & Penyerapan Nutrisi',
+                colorBorder: 'border-pink-300',
+                badgeBg: 'bg-pink-600',
+                coords: { x: 162, y: 345 },
+                desc: 'Usus halus terdiri dari usus dua belas jari, usus kosong, dan usus penyerapan. Di sinilah sari-sari makanan (karbohidrat, protein, lemak, vitamin) diserap oleh jonjot usus (vili) untuk diedarkan darah ke seluruh tubuh.',
+                tools: 'Enzim Amilase, Tripsin, Lipase, & Empedu',
+                foodState: 'Sari makanan diserap darah',
+                funFact: 'Jika dibentangkan, panjang usus halus orang dewasa bisa mencapai sekitar 6 meter!'
+            },
+            {
+                id: 'usus_besar',
+                order: 5,
+                title: 'Usus Besar',
+                subtitle: 'Penyerapan Air & Pembentukan Feses',
+                emoji: '💧',
+                process: 'Penyerapan Air & Pembusukan',
+                colorBorder: 'border-emerald-300',
+                badgeBg: 'bg-emerald-600',
+                coords: { x: 124, y: 320 },
+                desc: 'Sisa makanan yang tidak tercerna masuk ke usus besar. Di sini terjadi penyerapan kembali air dan mineral, serta pembusukan sisa makanan dibantu oleh bakteri baik Escherichia coli (E. coli).',
+                tools: 'Bakteri Baik (Escherichia coli)',
+                foodState: 'Ampas padat (Feses)',
+                funFact: 'Bakteri E. coli di usus besar juga membantu memproduksi vitamin K yang penting bagi tubuh.'
+            },
+            {
+                id: 'anus',
+                order: 6,
+                title: 'Rektum & Anus',
+                subtitle: 'Pintu Akhir Pembuangan Sisa Pencernaan',
+                emoji: '🚽',
+                process: 'Pengeluaran (Defekasi)',
+                colorBorder: 'border-purple-300',
+                badgeBg: 'bg-purple-600',
+                coords: { x: 158, y: 437 },
+                desc: 'Rektum adalah bagian akhir usus besar yang berfungsi menyimpan feses sementara sebelum dikeluarkan. Ketika sudah penuh, otot anus akan berkontraksi untuk mengeluarkan feses dari tubuh (buang air besar).',
+                tools: 'Otot Sfingter Rektum & Anus',
+                foodState: 'Dikeluarkan dari tubuh',
+                funFact: 'Makan makanan berserat seperti buah dan sayur membuat proses di tahap akhir ini selalu lancar!'
+            }
+        ];
+
+        let currentOrganIndex = 0;
+        let simulationInterval = null;
+
+        function selectOrgan(organId) {
+            const idx = organsData.findIndex(o => o.id === organId);
+            if (idx === -1) return;
+            currentOrganIndex = idx;
+            const organ = organsData[idx];
+
+            playSound('step');
+
+            // Update panel informasi kanan
+            const card = document.getElementById('organDetailCard');
+            card.className = `bg-slate-50 rounded-2xl p-6 border-2 ${organ.colorBorder} shadow-sm transition-all`;
+
+            const badge = document.getElementById('organStepBadge');
+            badge.className = `px-3 py-1 rounded-full ${organ.badgeBg} text-white text-xs font-bold`;
+            badge.textContent = `Urutan ke-${organ.order}`;
+
+            document.getElementById('organProcessBadge').textContent = organ.process;
+            document.getElementById('organEmoji').textContent = organ.emoji;
+            document.getElementById('organTitle').textContent = organ.title;
+            document.getElementById('organSubtitle').textContent = organ.subtitle;
+            document.getElementById('organDesc').textContent = organ.desc;
+            document.getElementById('organTools').textContent = organ.tools;
+            document.getElementById('organFoodState').textContent = organ.foodState;
+            document.getElementById('organFunFact').textContent = organ.funFact;
+
+            // Update progress bar perjalanan
+            const pct = ((idx + 1) / organsData.length) * 100;
+            document.getElementById('journeyProgressBar').style.width = `${pct}%`;
+            document.getElementById('progressPercentText').textContent = `${idx + 1} / 6 Organ`;
+
+            // Sorot organ aktif di SVG
+            document.querySelectorAll('.organ-svg-part').forEach(el => el.classList.remove('organ-active'));
+            const activeSvg = document.getElementById('svg-' + organ.id);
+            if (activeSvg) activeSvg.classList.add('organ-active');
+
+            // Gerakkan partikel apel pada koordinat organ
+            const particle = document.getElementById('foodParticle');
+            if (particle) {
+                particle.setAttribute('transform', `translate(${organ.coords.x}, ${organ.coords.y})`);
+            }
+
+            // Sorot tombol pill aktif
+            document.querySelectorAll('.organ-pill').forEach(pill => {
+                if (pill.dataset.organ === organ.id) {
+                    pill.classList.add('ring-2', 'ring-offset-1', 'ring-slate-700');
+                } else {
+                    pill.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-700');
+                }
+            });
+        }
+
+        function stepFoodSimulation(delta) {
+            stopFoodSimulation();
+            let nextIdx = currentOrganIndex + delta;
+            if (nextIdx >= organsData.length) nextIdx = 0;
+            if (nextIdx < 0) nextIdx = organsData.length - 1;
+            selectOrgan(organsData[nextIdx].id);
+        }
+
+        function toggleFoodSimulation() {
+            if (simulationInterval) {
+                stopFoodSimulation();
+            } else {
+                startFoodSimulation();
+            }
+        }
+
+        function startFoodSimulation() {
+            const btnText = document.getElementById('simulasiBtnText');
+            btnText.textContent = "Jeda Simulasi";
+            // Jika sudah di akhir, mulai lagi dari mulut
+            if (currentOrganIndex === organsData.length - 1) {
+                selectOrgan(organsData[0].id);
+            }
+            simulationInterval = setInterval(() => {
+                if (currentOrganIndex < organsData.length - 1) {
+                    selectOrgan(organsData[currentOrganIndex + 1].id);
+                } else {
+                    stopFoodSimulation();
+                    playSound('correct');
+                }
+            }, 2600);
+        }
+
+        function stopFoodSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+            }
+            const btnText = document.getElementById('simulasiBtnText');
+            if (btnText) btnText.textContent = "Jalankan Perjalanan Apel";
+        }
+
+        function resetFoodSimulation() {
+            stopFoodSimulation();
+            selectOrgan('mulut');
+        }
+
+        // ---------------- PERMAINAN MENYUSUN URUTAN ORGAN ----------------
+        let userOrderSlots = [null, null, null, null, null, null];
+        let availableCards = [];
+
+        function initOrderGame() {
+            userOrderSlots = [null, null, null, null, null, null];
+            // Salin dan acak array organ
+            availableCards = [...organsData].sort(() => Math.random() - 0.5);
+            const fb = document.getElementById('orderGameFeedback');
+            fb.classList.add('hidden');
+            renderOrderGame();
+        }
+
+        function renderOrderGame() {
+            const slotsContainer = document.getElementById('orderSlotsContainer');
+            const cardsContainer = document.getElementById('shuffledOrgansContainer');
+            slotsContainer.innerHTML = '';
+            cardsContainer.innerHTML = '';
+
+            // Render 6 slot target
+            userOrderSlots.forEach((organ, idx) => {
+                const slotDiv = document.createElement('div');
+                if (organ) {
+                    slotDiv.className = "p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-center cursor-pointer hover:bg-rose-50 hover:border-rose-400 transition shadow-sm";
+                    slotDiv.innerHTML = `
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold mb-1">Urutan #${idx + 1}</span>
+                        <div class="text-2xl my-1">${organ.emoji}</div>
+                        <div class="text-xs font-bold text-slate-800">${organ.title}</div>
+                        <span class="text-[10px] text-rose-600 block mt-1">(Ketuk untuk batal)</span>
+                    `;
+                    slotDiv.onclick = () => removeFromSlot(idx);
+                } else {
+                    slotDiv.className = "p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 text-center flex flex-col items-center justify-center min-h-[115px]";
+                    slotDiv.innerHTML = `
+                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center mb-1">${idx + 1}</span>
+                        <span class="text-xs text-slate-400 font-medium">Kosong</span>
+                    `;
+                }
+                slotsContainer.appendChild(slotDiv);
+            });
+
+            // Render kartu yang belum dipilih
+            availableCards.forEach(organ => {
+                const isUsed = userOrderSlots.some(s => s && s.id === organ.id);
+                if (!isUsed) {
+                    const cardBtn = document.createElement('button');
+                    cardBtn.className = "px-4 py-3 rounded-2xl bg-white border-2 border-amber-300 hover:border-amber-500 hover:-translate-y-0.5 shadow-sm transition flex items-center gap-2.5";
+                    cardBtn.innerHTML = `
+                        <span class="text-2xl">${organ.emoji}</span>
+                        <span class="font-bold text-sm text-slate-800">${organ.title}</span>
+                    `;
+                    cardBtn.onclick = () => placeInNextEmptySlot(organ);
+                    cardsContainer.appendChild(cardBtn);
+                }
+            });
+
+            if (availableCards.every(o => userOrderSlots.some(s => s && s.id === o.id))) {
+                cardsContainer.innerHTML = `<p class="text-xs text-amber-800 font-semibold">Semua organ sudah dimasukkan ke dalam urutan! Klik tombol "Periksa Urutan Saya".</p>`;
+            }
+        }
+
+        function placeInNextEmptySlot(organ) {
+            const emptyIdx = userOrderSlots.findIndex(s => s === null);
+            if (emptyIdx !== -1) {
+                playSound('click');
+                userOrderSlots[emptyIdx] = organ;
+                renderOrderGame();
+            }
+        }
+
+        function removeFromSlot(idx) {
+            playSound('click');
+            userOrderSlots[idx] = null;
+            document.getElementById('orderGameFeedback').classList.add('hidden');
+            renderOrderGame();
+        }
+
+        function checkOrderGame() {
+            const fb = document.getElementById('orderGameFeedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900', 'bg-amber-100', 'text-amber-900');
+
+            if (userOrderSlots.includes(null)) {
+                playSound('wrong');
+                fb.classList.add('bg-amber-100', 'text-amber-900');
+                fb.textContent = "⚠️ Lengkapi keenam kotak urutan terlebih dahulu sebelum memeriksa ya!";
+                return;
+            }
+
+            let correctCount = 0;
+            userOrderSlots.forEach((organ, idx) => {
+                if (organ.order === idx + 1) correctCount++;
+            });
+
+            if (correctCount === 6) {
+                playSound('correct');
+                fb.classList.add('bg-emerald-100', 'text-emerald-900');
+                fb.innerHTML = "🎉 <strong>Luar Biasa! 100% Benar!</strong> Kamu berhasil menyusun jalur pencernaan manusia dari Mulut hingga Anus dengan sempurna!";
+            } else {
+                playSound('wrong');
+                fb.classList.add('bg-rose-100', 'text-rose-900');
+                fb.innerHTML = `💡 Masih ada yang tertukar. Kamu menempatkan <strong>${correctCount} dari 6 organ</strong> di posisi yang tepat. Ketuk kotak yang salah untuk menukarnya!`;
+            }
+        }
+
+        // ---------------- BANK SOAL KUIS (10 SOAL) ----------------
+        const quizQuestions = [
+            {
+                cat: "Organ Pencernaan",
+                q: "Organ pertama yang menjadi tempat masuknya makanan sekaligus terjadinya pencernaan mekanis dan kimiawi adalah...",
+                options: ["Kerongkongan", "Rongga Mulut", "Lambung", "Usus Halus"],
+                answer: 1,
+                explanation: "Di rongga mulut terjadi pencernaan mekanis oleh gigi dan pencernaan kimiawi oleh enzim amilase pada air liur."
+            },
+            {
+                cat: "Proses Pencernaan",
+                q: "Gerakan meremas dan mendorong makanan di sepanjang kerongkongan menuju lambung disebut gerak...",
+                options: ["Peristaltik", "Refleks", "Kontraksi", "Rotasi"],
+                answer: 0,
+                explanation: "Gerak peristaltik adalah gerakan otot dinding kerongkongan yang mendorong gumpalan makanan (bolus) masuk ke lambung."
+            },
+            {
+                cat: "Enzim & Zat",
+                q: "Zat asam di dalam lambung yang berfungsi membunuh kuman penyakit yang terbawa bersama makanan adalah...",
+                options: ["Enzim Amilase", "Enzim Lipase", "Asam Klorida (HCl)", "Cairan Empedu"],
+                answer: 2,
+                explanation: "Asam klorida (HCl) membuat suasana lambung menjadi asam sehingga kuman dan bakteri berbahaya mati."
+            },
+            {
+                cat: "Fungsi Organ",
+                q: "Proses penyerapan sari-sari makanan untuk diedarkan oleh darah ke seluruh tubuh terjadi di dalam...",
+                options: ["Lambung", "Usus Besar", "Kerongkongan", "Usus Halus"],
+                answer: 3,
+                explanation: "Usus halus memiliki jonjot usus (vili) yang memperluas bidang penyerapan sari-sari makanan ke pembuluh darah."
+            },
+            {
+                cat: "Fungsi Organ",
+                q: "Apa fungsi utama dari usus besar dalam sistem pencernaan manusia?",
+                options: ["Menyerap sari makanan", "Menyerap air dan membusukkan sisa makanan", "Menghancurkan protein dengan asam", "Mengunyah makanan menjadi lembut"],
+                answer: 1,
+                explanation: "Usus besar menyerap kembali air dari sisa makanan dan membusukkannya menjadi feses dengan bantuan bakteri E. coli."
+            },
+            {
+                cat: "Enzim & Zat",
+                q: "Enzim amilase (ptialin) yang terdapat di dalam air liur berfungsi untuk mengubah zat tepung (amilum) menjadi...",
+                options: ["Asam amino", "Asam lemak", "Zat gula", "Vitamin"],
+                answer: 2,
+                explanation: "Enzim amilase memecah karbohidrat kompleks (zat tepung) menjadi zat gula sederhana. Itulah sebabnya nasi terasa manis jika dikunyah lama."
+            },
+            {
+                cat: "Bakteri Baik",
+                q: "Bakteri baik yang hidup di usus besar dan membantu proses pembusukan sisa makanan adalah...",
+                options: ["Salmonella", "Escherichia coli", "Lactobacillus", "Mycobacterium"],
+                answer: 1,
+                explanation: "Bakteri Escherichia coli (E. coli) membantu membusukkan sisa makanan di usus besar dan menghasilkan vitamin K."
+            },
+            {
+                cat: "Jenis Pencernaan",
+                q: "Contoh pencernaan secara mekanis yang terjadi di dalam tubuh kita adalah...",
+                options: ["Enzim pepsin memecah protein", "Gigi mengunyah potongan buah apel", "Enzim lipase mencerna lemak", "Air liur melarutkan zat tepung"],
+                answer: 1,
+                explanation: "Pencernaan mekanis mengubah ukuran makanan secara fisik tanpa bantuan enzim, seperti gigi yang mengunyah makanan."
+            },
+            {
+                cat: "Urutan Organ",
+                q: "Setelah makanan dicerna menjadi bubur halus (kim) di dalam lambung, makanan akan masuk ke...",
+                options: ["Usus Besar", "Kerongkongan", "Usus Halus", "Rektum"],
+                answer: 2,
+                explanation: "Urutan saluran pencernaan setelah lambung adalah usus halus (dimulai dari usus dua belas jari)."
+            },
+            {
+                cat: "Kesehatan Pencernaan",
+                q: "Gangguan pencernaan berupa sulit buang air besar akibat kurang mengonsumsi makanan berserat dan air putih disebut...",
+                options: ["Diare", "Maag", "Sembelit (Konstipasi)", "Radang usus buntu"],
+                answer: 2,
+                explanation: "Sembelit (konstipasi) terjadi karena feses menjadi keras akibat kurang serat dari sayur/buah dan kurang minum air putih."
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function startQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quizLiveScore').textContent = '0';
+            document.getElementById('quizBody').classList.remove('hidden');
+            document.getElementById('quizResultScreen').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const qData = quizQuestions[currentQuizIdx];
+            document.getElementById('quizQuestionNumber').textContent = `Soal ${currentQuizIdx + 1} dari ${quizQuestions.length}`;
+            document.getElementById('quizCategoryBadge').textContent = qData.cat;
+            document.getElementById('quizProgressBar').style.width = `${((currentQuizIdx + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quizQuestionText').textContent = qData.q;
+
+            const expBox = document.getElementById('quizExplanationBox');
+            expBox.classList.add('hidden');
+            document.getElementById('quizNextBtn').classList.add('hidden');
+
+            const optContainer = document.getElementById('quizOptionsContainer');
+            optContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            qData.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition flex items-center gap-3 font-medium text-sm sm:text-base";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => selectQuizAnswer(idx, btn);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function selectQuizAnswer(selectedIdx, btnElement) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const qData = quizQuestions[currentQuizIdx];
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            const expBox = document.getElementById('quizExplanationBox');
+            const fbTitle = document.getElementById('quizFeedbackTitle');
+            const fbDesc = document.getElementById('quizFeedbackDesc');
+
+            expBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+            if (selectedIdx === qData.answer) {
+                playSound('correct');
+                quizScore += 10;
+                document.getElementById('quizLiveScore').textContent = quizScore;
+                btnElement.classList.remove('border-slate-200');
+                btnElement.classList.add('border-emerald-500', 'bg-emerald-50');
+                expBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                fbTitle.textContent = "✅ Jawabanmu Benar!";
+            } else {
+                playSound('wrong');
+                btnElement.classList.remove('border-slate-200');
+                btnElement.classList.add('border-rose-500', 'bg-rose-50');
+                // Sorot jawaban yang benar
+                allBtns[qData.answer].classList.remove('border-slate-200');
+                allBtns[qData.answer].classList.add('border-emerald-500', 'bg-emerald-50');
+                expBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                fbTitle.textContent = "❌ Kurang Tepat!";
+            }
+
+            fbDesc.textContent = qData.explanation;
+            const nextBtn = document.getElementById('quizNextBtn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.innerHTML = currentQuizIdx === quizQuestions.length - 1 
+                ? `Lihat Hasil Kuis <i data-lucide="award" class="w-4 h-4"></i>` 
+                : `Soal Berikutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            lucide.createIcons();
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quizBody').classList.add('hidden');
+                document.getElementById('quizResultScreen').classList.remove('hidden');
+                document.getElementById('quizFinalScore').textContent = quizScore;
+                const msg = document.getElementById('quizResultMessage');
+                if (quizScore >= 80) {
+                    msg.textContent = "Hebat sekali! Pemahamanmu tentang sistem pencernaan manusia sudah sangat matang. Siap menuju Evaluasi Akhir!";
+                } else if (quizScore >= 60) {
+                    msg.textContent = "Bagus! Kamu sudah memahami sebagian besar materi. Coba pelajari kembali Peta Organ agar nilaimu makin sempurna.";
+                } else {
+                    msg.textContent = "Jangan menyerah! Yuk buka kembali tab Peta & Simulasi untuk mempelajari fungsi setiap organ sebelum mencoba lagi.";
+                }
+            }
+        }
+
+        // ---------------- BANK SOAL EVALUASI AKHIR (8 SOAL) ----------------
+        const evalQuestions = [
+            {
+                q: "Perhatikan urutan organ berikut: (1) Mulut ➔ (2) Kerongkongan ➔ (3) ... ➔ (4) Usus Halus. Organ yang tepat untuk mengisi nomor (3) adalah...",
+                options: ["Usus Besar", "Lambung", "Hati", "Rektum"],
+                answer: 1
+            },
+            {
+                q: "Pencernaan makanan yang dibantu oleh enzim untuk mengubah zat makanan menjadi sari-sari makanan disebut pencernaan...",
+                options: ["Mekanis", "Kimiawi", "Fisik", "Biologis"],
+                answer: 1
+            },
+            {
+                q: "Di dalam lambung terdapat enzim pepsin yang berperan penting untuk memecah...",
+                options: ["Lemak menjadi asam lemak", "Zat tepung menjadi gula", "Protein menjadi pepton", "Air menjadi mineral"],
+                answer: 2
+            },
+            {
+                q: "Bagian dinding dalam usus halus memiliki lipatan-lipatan kecil berjonjot (vili) yang berfungsi untuk...",
+                options: ["Mendorong sisa makanan ke anus", "Membunuh kuman dalam makanan", "Memperluas area penyerapan sari makanan", "Menghasilkan asam lambung"],
+                answer: 2
+            },
+            {
+                q: "Sisa makanan yang sudah tidak mengandung sari makanan akan mengalami penyerapan air di dalam...",
+                options: ["Usus Besar", "Usus Dua Belas Jari", "Lambung", "Kerongkongan"],
+                answer: 0
+            },
+            {
+                q: "Seseorang sering merasa perih dan nyeri di bagian ulu hati karena telat makan sehingga asam lambung mengiritasi dinding lambung. Gangguan ini disebut...",
+                options: ["Diare", "Maag (Gastritis)", "Sembelit", "Tifus"],
+                answer: 1
+            },
+            {
+                q: "Mengapa kita dianjurkan untuk tidak berbicara atau tertawa terbahak-bahak saat sedang mengunyah dan menelan makanan?",
+                options: ["Agar makanan cepat hancur", "Mencegah makanan masuk ke saluran pernapasan (tersedak)", "Supaya enzim amilase bekerja lebih cepat", "Agar perut tidak mudah lapar"],
+                answer: 1
+            },
+            {
+                q: "Kebiasaan berikut ini yang paling baik untuk menjaga kesehatan organ usus besar adalah...",
+                options: ["Sering mengonsumsi makanan pedas dan asam", "Mengurangi minum air putih", "Rutin makan sayur, buah berserat, dan minum air putih", "Menahan keinginan buang air besar"],
+                answer: 2
+            }
+        ];
+
+        let evalUserAnswers = new Array(evalQuestions.length).fill(null);
+        let currentEvalIdx = 0;
+        let studentName = "";
+        let studentClass = "";
+
+        function startEvaluation() {
+            const nameInput = document.getElementById('studentNameInput').value.trim();
+            const classInput = document.getElementById('studentClassInput').value.trim();
+            studentName = nameInput || "Siswa Hebat";
+            studentClass = classInput || "Kelas VI SD";
+
+            playSound('click');
+            evalUserAnswers = new Array(evalQuestions.length).fill(null);
+            currentEvalIdx = 0;
+
+            document.getElementById('evalIntroScreen').classList.add('hidden');
+            document.getElementById('evalResultScreen').classList.add('hidden');
+            document.getElementById('evalBody').classList.remove('hidden');
+            document.getElementById('evalStudentTag').textContent = `${studentName} (${studentClass})`;
+
+            renderEvalQuestion();
+        }
+
+        function renderEvalQuestion() {
+            const qData = evalQuestions[currentEvalIdx];
+            document.getElementById('evalProgressText').textContent = `Soal ${currentEvalIdx + 1} / ${evalQuestions.length}`;
+            document.getElementById('evalQuestionText').textContent = `${currentEvalIdx + 1}. ${qData.q}`;
+
+            const container = document.getElementById('evalOptionsContainer');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            qData.options.forEach((opt, idx) => {
+                const isSelected = evalUserAnswers[currentEvalIdx] === idx;
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-2xl border-2 transition flex items-center gap-3 text-sm sm:text-base font-medium ${
+                    isSelected 
+                        ? 'border-purple-600 bg-purple-50 text-purple-900 font-bold' 
+                        : 'border-slate-200 hover:border-purple-300 bg-white text-slate-700'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-bold shrink-0 ${
+                        isSelected ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600'
+                    }">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => {
+                    playSound('click');
+                    evalUserAnswers[currentEvalIdx] = idx;
+                    renderEvalQuestion();
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById('evalPrevBtn').style.visibility = currentEvalIdx === 0 ? 'hidden' : 'visible';
+            const nextBtn = document.getElementById('evalNextBtn');
+            nextBtn.textContent = currentEvalIdx === evalQuestions.length - 1 ? "Selesai & Hitung Nilai" : "Selanjutnya";
+        }
+
+        function prevEvalQuestion() {
+            if (currentEvalIdx > 0) {
+                currentEvalIdx--;
+                renderEvalQuestion();
+            }
+        }
+
+        function nextEvalQuestion() {
+            if (evalUserAnswers[currentEvalIdx] === null) {
+                // Tandai ringan jika belum memilih jawaban
+                playSound('wrong');
+                const container = document.getElementById('evalOptionsContainer');
+                container.classList.add('ring-2', 'ring-rose-300', 'rounded-2xl');
+                setTimeout(() => container.classList.remove('ring-2', 'ring-rose-300', 'rounded-2xl'), 700);
+                return;
+            }
+
+            if (currentEvalIdx < evalQuestions.length - 1) {
+                currentEvalIdx++;
+                renderEvalQuestion();
+            } else {
+                finishEvaluation();
+            }
+        }
+
+        function finishEvaluation() {
+            playSound('correct');
+            let correct = 0;
+            evalQuestions.forEach((q, idx) => {
+                if (evalUserAnswers[idx] === q.answer) correct++;
+            });
+
+            const score = Math.round((correct / evalQuestions.length) * 100);
+            let grade = "Perlu Bimbingan";
+            if (score >= 88) grade = "Sangat Baik (Istimewa)";
+            else if (score >= 75) grade = "Baik (Tuntas)";
+            else if (score >= 60) grade = "Cukup";
+
+            document.getElementById('evalBody').classList.add('hidden');
+            document.getElementById('evalResultScreen').classList.remove('hidden');
+
+            document.getElementById('evalResultName').textContent = studentName;
+            document.getElementById('evalResultClass').textContent = studentClass;
+            document.getElementById('evalFinalScore').textContent = score;
+            document.getElementById('evalGradeBadge').textContent = grade;
+            document.getElementById('evalCorrectCount').textContent = correct;
+            document.getElementById('evalWrongCount').textContent = evalQuestions.length - correct;
+            document.getElementById('copyToast').classList.add('hidden');
+        }
+
+        function copyEvalResult() {
+            const score = document.getElementById('evalFinalScore').textContent;
+            const correct = document.getElementById('evalCorrectCount').textContent;
+            const textToCopy = `HASIL EVALUASI IPAS - SISTEM PENCERNAAN MANUSIA\nNama: ${studentName}\nKelas: ${studentClass}\nSkor Akhir: ${score}/100 (Benar ${correct} dari 8 soal)`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            playSound('click');
+            document.getElementById('copyToast').classList.remove('hidden');
+        }
+
+        function resetEvaluation() {
+            document.getElementById('evalResultScreen').classList.add('hidden');
+            document.getElementById('evalIntroScreen').classList.remove('hidden');
+        }
+
+        // ---------------- REFLEKSI SISWA ----------------
+        let selectedMood = "Sangat Senang 😄";
+
+        function selectMood(btn, moodText) {
+            playSound('click');
+            selectedMood = moodText;
+            document.querySelectorAll('.mood-btn').forEach(b => {
+                b.classList.remove('bg-indigo-100', 'border-indigo-500', 'text-indigo-900');
+            });
+            btn.classList.add('bg-indigo-100', 'border-indigo-500', 'text-indigo-900');
+        }
+
+        function saveReflection() {
+            playSound('correct');
+            const menarik = document.getElementById('refleksiMenarik').value.trim() || "Menjelajahi organ pencernaan";
+            const janji = document.getElementById('refleksiJanji').value.trim() || "Makan makanan bergizi seimbang dan rajin minum air putih";
+
+            const box = document.getElementById('reflectionSavedBox');
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <strong>🌟 Kartu Refleksi Tersimpan!</strong><br>
+                Perasaan belajar: <em>${selectedMood}</em><br>
+                Hal paling menarik: <em>"${menarik}"</em><br>
+                Komitmen sehat: <em>"${janji}"</em>
+            `;
+        }
+
+        // ---------------- INISIALISASI SAAT HALAMAN DIMUAT ----------------
+        window.onload = function() {
+            selectOrgan('mulut');
+            initOrderGame();
+            startQuiz();
+        };
+    </script>
+</body>
+</html>
